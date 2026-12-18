@@ -63,11 +63,24 @@
     /* accesorios centrados y mas grandes */
     "[class*=\"690724\"] .uk-grid{justify-content:center}" +
     "@media(min-width:960px){[class*=\"690724\"] .uk-grid>*{width:33.3%}}" +
+    /* reseñas */
+    "#cdt-rv{max-width:1100px;margin:48px auto 56px;padding:0 16px;box-sizing:border-box;text-align:center}" +
+    "#cdt-rv h2{margin:0 0 6px;font-size:30px;font-weight:700;color:#111}" +
+    "#cdt-rv .sc{display:inline-flex;align-items:center;gap:10px;font-size:15px;color:#555;margin-bottom:24px}#cdt-rv .sc b{font-size:22px;color:#111}" +
+    "#cdt-rv .st{color:" + O + ";letter-spacing:2px;font-size:18px}" +
+    "#cdt-rv .g{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;text-align:left}" +
+    "#cdt-rv .c{background:#fff;border:1px solid #e6e6e6;border-radius:16px;padding:20px 22px;display:flex;flex-direction:column}" +
+    "#cdt-rv .c .st{font-size:16px}#cdt-rv .c p{margin:10px 0 14px;font-size:14px;line-height:1.55;color:#333;flex:1}" +
+    "#cdt-rv .n{display:flex;align-items:center;gap:10px;font-size:13.5px;font-weight:600;color:#111}" +
+    "#cdt-rv .n i{width:34px;height:34px;border-radius:50%;background:#0E0E0E;color:#fff;font-style:normal;display:flex;align-items:center;justify-content:center;font-size:14px}" +
+    "#cdt-rv .n small{display:block;font-weight:400;color:#888;font-size:12px}" +
+    "#cdt-rv .lk{display:inline-block;margin-top:22px;font-size:14px;font-weight:600;color:#111;text-decoration:underline}" +
     /* celular */
     "@media(max-width:800px){#cdt-cnt{grid-template-columns:repeat(2,1fr);gap:10px;margin:18px auto}#cdt-cnt b{font-size:28px}#cdt-cnt i{font-size:12.5px}" +
     "#cdt-tb{grid-template-columns:1fr 1fr;gap:8px}#cdt-tb div{padding:12px;gap:8px}#cdt-tb b{font-size:13px}" +
     "#cq .w{grid-template-columns:1fr}#cq img{min-height:0;aspect-ratio:4/5}#cq .t{padding:26px 22px}#cq h2{font-size:28px}" +
-    "#cdt-ec{grid-template-columns:1fr}}";
+    "#cdt-ec{grid-template-columns:1fr}" +
+    "#cdt-rv h2{font-size:24px}#cdt-rv .g{grid-template-columns:1fr;gap:12px}}";
 
   /* 1. contador */
   function contador(c) {
@@ -180,13 +193,33 @@
     document.head.appendChild(s);
   }
 
+  /* 7. reseñas reales de Google (3), al pie de la página, justo antes del footer */
+  var MAPS = "https://maps.app.goo.gl/YUWUo7MmDhELJ6gm7";
+  var RESENAS = [
+    ["Rodrigo O.", "Excelente experiencia. Compré unas botas y la verdad que me encantaron. Muy buena calidad, excelentes terminaciones y una presentación impecable. Da gusto encontrar una fábrica nacional que trabaja con tanta dedicación y compromiso."],
+    ["José Luis A.", "Demoraron menos de lo que me habían advertido, pero sin lugar a dudas valió la pena la espera. Pedí un número más de lo normal, tal como me aconsejaron, y estoy muy conforme por la calidad y la comodidad del producto. 100% recomendable."],
+    ["José V.", "Soy de Corrientes capital, compré con envío y me llegó todo excelente. Unos genios… excelente calidad, impresionante."]
+  ];
+  function resenas() {
+    var f = q("footer.footer") || q("footer");
+    if (!f) return;
+    var s = el("section"); s.id = "cdt-rv";
+    s.innerHTML = '<h2>Lo que dicen nuestros clientes</h2><div class="sc"><b>4,0</b><span class="st">★★★★☆</span><span>43 opiniones en Google</span></div><div class="g">' +
+      RESENAS.map(function (r) {
+        return '<div class="c"><span class="st">★★★★★</span><p>“' + r[1] + '”</p><div class="n"><i>' + r[0][0] +
+          "</i><span>" + r[0] + "<small>Reseña de Google</small></span></div></div>";
+      }).join("") +
+      '</div><a class="lk" href="' + MAPS + '" target="_blank" rel="noopener">Ver todas las opiniones en Google →</a>';
+    f.parentNode.insertBefore(s, f);
+  }
+
   function go() {
     sinCarrusel();
     if (location.pathname !== "/" || q("#cdt-cnt")) return;
     var car = q("section.block-carrousel");
     if (!car) return;
     var s = el("style"); s.textContent = CSS; document.head.appendChild(s);
-    var run = [function () { barra(contador(car)); }, textos, destacado, enviosCambios];
+    var run = [function () { barra(contador(car)); }, textos, destacado, enviosCambios, resenas];
     run.forEach(function (f) { try { f(); } catch (e) {} });
   }
 
