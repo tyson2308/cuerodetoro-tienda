@@ -2,6 +2,8 @@
 
 Scripts propios de la tienda cuerodetoro.com.ar (Empretienda).
 
+- home-extras.js: agregados del inicio (contador, barra de confianza, textos cortos, tarjeta destacada, accesorios centrados, envíos y cambios). Se carga desde el head con jsDelivr fijado a un commit.
+
 - `compra-sugerida.js`: fuente comentada de la compra sugerida por color ("Combinalo con" en la ficha de producto + "Completá el look" en el carrito). Sugiere primero panchas (Pax y Junior) y después cinturones, del mismo color o que combinen. Los ajustes están arriba de todo.
 - `compra-sugerida.min.js`: versión comprimida que carga la tienda vía jsDelivr.
 

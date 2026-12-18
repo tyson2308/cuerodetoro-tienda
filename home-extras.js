@@ -1,0 +1,183 @@
+/* home-extras.js · cuerodetoro.com.ar
+   Agregados del inicio (solo corre en la página principal "/"):
+   1. Contador de números (debajo del carrusel)
+   2. Barra de confianza con íconos (debajo del contador)
+   3. Subtítulos cortos y Envío Flash resumido
+   4. Tarjeta destacada Bota Polo Chocolate (entre Envío Flash y 7% OFF)
+   5. Accesorios centrados y más grandes
+   6. "Envíos y cambios" en dos tarjetas (reemplaza los dos bloques de texto del final)
+   Se carga desde Etiquetas HTML (head) vía jsDelivr fijado a un commit. */
+(function () {
+  var O = "#F57A1F"; // naranja de la marca
+  var WA = "https://wa.me/5491128194292";
+
+  function q(s) { return document.querySelector(s); }
+  function el(tag, cls, txt, parent) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (txt) n.textContent = txt;
+    if (parent) parent.appendChild(n);
+    return n;
+  }
+  function after(ref, node) { ref.parentNode.insertBefore(node, ref.nextSibling); }
+
+  var ICON = {
+    truck: '<path d="M3 6h11v9H3zM14 9h4l3 3v3h-7z"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/>',
+    card: '<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18M7 15h4"/>',
+    pct: '<path d="M19 5 5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/>',
+    swap: '<path d="M4 9h13l-3-3M20 15H7l3 3"/>'
+  };
+  function svg(p) {
+    return '<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="' + O +
+      '" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + "</svg>";
+  }
+
+  var CSS =
+    /* contador */
+    "#cdt-cnt{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;max-width:1100px;margin:28px auto;padding:0 16px;box-sizing:border-box}" +
+    "#cdt-cnt div{background:#0E0E0E;border-radius:14px;padding:22px 12px;text-align:center;min-width:0}" +
+    "#cdt-cnt b{display:block;font-size:38px;font-weight:700;line-height:1.1;color:" + O + "}" +
+    "#cdt-cnt i{display:block;margin-top:6px;font-size:14px;font-style:normal;color:#fff}" +
+    /* barra de confianza */
+    "#cdt-tb{max-width:1100px;margin:8px auto 30px;padding:0 16px;display:grid;grid-template-columns:repeat(4,1fr);gap:12px;box-sizing:border-box}" +
+    "#cdt-tb div{display:flex;align-items:center;gap:12px;border:1px solid #e6e6e6;border-radius:14px;padding:14px 16px;background:#fff}" +
+    "#cdt-tb svg{flex:none}#cdt-tb b{display:block;font-size:14.5px;color:#111}#cdt-tb small{display:block;font-size:12px;color:#777;margin-top:2px}" +
+    /* tarjeta destacada */
+    "#cq{max-width:1100px;margin:36px auto;padding:0 16px;box-sizing:border-box}" +
+    "#cq .w{display:grid;grid-template-columns:1fr 1fr;border-radius:18px;overflow:hidden;background:#0E0E0E}" +
+    "#cq img{width:100%;height:100%;min-height:420px;object-fit:cover;object-position:center 70%;display:block}" +
+    "#cq .t{padding:36px 40px;color:#fff;display:flex;flex-direction:column;justify-content:center}" +
+    "#cq .g{align-self:flex-start;background:" + O + ";color:#000;font-size:11px;font-weight:700;letter-spacing:.12em;padding:5px 12px;border-radius:99px}" +
+    "#cq h2{margin:12px 0 8px;font-size:34px;font-weight:600;color:#fff}" +
+    "#cq .p{margin:0 0 16px;font-size:14px;color:#ccc}#cq ul{margin:0 0 22px;padding:0;list-style:none}" +
+    "#cq li{font-size:13.5px;margin:7px 0}#cq li:before{content:'\\2713';color:" + O + ";margin-right:10px}" +
+    "#cq .r{font-size:30px;font-weight:700}#cq .q{font-size:13px;color:" + O + ";margin:2px 0 20px}" +
+    "#cq a{align-self:flex-start;background:#fff;color:#000;font-weight:600;padding:13px 26px;border-radius:99px;text-decoration:none}" +
+    /* envios y cambios */
+    "#cdt-ec{max-width:1100px;margin:28px auto 0;padding:0 16px;display:grid;grid-template-columns:1fr 1fr;gap:16px;box-sizing:border-box;text-align:left}" +
+    "#cdt-ec>div{background:#fff;border-radius:16px;padding:22px 24px;border:1px solid #e6e6e6}" +
+    "#cdt-ec h3{margin:10px 0 6px;font-size:18px;font-weight:700;color:#111}" +
+    "#cdt-ec p{margin:0 0 8px;font-size:14px;color:#555;line-height:1.5}#cdt-ec .tip{color:" + O + ";font-weight:600}" +
+    ".cdt-btn{display:inline-block;margin-top:8px;background:#111;color:#fff!important;border-radius:99px;padding:10px 22px;font-size:13.5px;font-weight:600;text-decoration:none}" +
+    ".cdt-sub{font-size:15px!important;letter-spacing:0!important;text-transform:none!important;color:#555!important;max-width:640px;margin-left:auto!important;margin-right:auto!important}" +
+    /* accesorios centrados y mas grandes */
+    "[class*=\"690724\"] .uk-grid{justify-content:center}" +
+    "@media(min-width:960px){[class*=\"690724\"] .uk-grid>*{width:33.3%}}" +
+    /* celular */
+    "@media(max-width:800px){#cdt-cnt{grid-template-columns:repeat(2,1fr);gap:10px;margin:18px auto}#cdt-cnt b{font-size:28px}#cdt-cnt i{font-size:12.5px}" +
+    "#cdt-tb{grid-template-columns:1fr 1fr;gap:8px}#cdt-tb div{padding:12px;gap:8px}#cdt-tb b{font-size:13px}" +
+    "#cq .w{grid-template-columns:1fr}#cq img{min-height:0;aspect-ratio:4/5}#cq .t{padding:26px 22px}#cq h2{font-size:28px}" +
+    "#cdt-ec{grid-template-columns:1fr}}";
+
+  /* 1. contador */
+  function contador(c) {
+    var D = [["+", 13500, "", "ventas en todo el país", 1], ["", 4, ",0 ★", "en Google · 43 opiniones", 1],
+      ["", 2022, "", "fabricando en Parque Avellaneda", 0], ["", 19, " mil", "seguidores en Instagram", 1]];
+    var w = el("section"); w.id = "cdt-cnt"; w.setAttribute("aria-label", "Cuero de Toro en números");
+    var N = [];
+    D.forEach(function (r) {
+      var k = el("div", 0, 0, w), b = el("b", 0, r[0] + (r[4] ? 0 : r[1]) + r[2], k);
+      el("i", 0, r[3], k); N.push([b, r]);
+    });
+    after(c, w);
+    function fin() { N.forEach(function (n) { var r = n[1]; if (r[4]) n[0].textContent = r[0] + r[1].toLocaleString("es-AR") + r[2]; }); }
+    if (!window.IntersectionObserver || matchMedia("(prefers-reduced-motion: reduce)").matches) { fin(); return w; }
+    var io = new IntersectionObserver(function (e) {
+      if (!e[0].isIntersecting) return;
+      io.disconnect();
+      var t0 = performance.now();
+      (function f(now) {
+        var p = Math.min(1, (now - t0) / 1600), k = 1 - Math.pow(1 - p, 3);
+        N.forEach(function (n) { var r = n[1]; if (r[4]) n[0].textContent = r[0] + Math.round(r[1] * k).toLocaleString("es-AR") + r[2]; });
+        if (p < 1) requestAnimationFrame(f); else fin();
+      })(t0);
+    }, { threshold: .3 });
+    io.observe(w);
+    return w;
+  }
+
+  /* 2. barra de confianza */
+  function barra(ref) {
+    var tb = el("section"); tb.id = "cdt-tb";
+    [[ICON.truck, "Envíos a todo el país", "Despacho en 2 a 10 días hábiles"],
+     [ICON.card, "Hasta 12 cuotas", "Con tarjeta de crédito"],
+     [ICON.pct, "7% OFF", "Pagando por transferencia"],
+     [ICON.swap, "Cambio de talle", "Dentro de los 15 días"]].forEach(function (x) {
+      var k = el("div", 0, 0, tb);
+      k.innerHTML = svg(x[0]) + "<span><b>" + x[1] + "</b><small>" + x[2] + "</small></span>";
+    });
+    after(ref, tb);
+  }
+
+  /* 3. textos cortos */
+  function textos() {
+    function sub(sel, t) { var p = q(sel + " .uk-section-block__subtitle"); if (p) { p.textContent = t; p.classList.add("cdt-sub"); } }
+    sub(".block-products-set--918436", "Precio de fábrica, directo a tu casa.");
+    sub(".block-products-feed--405704", "Los más elegidos de la fábrica.");
+    sub(".block-products-set--690724", "Sumá el cinturón que combina.");
+    var ef = q(".block-text--1157514");
+    if (ef) {
+      var h = ef.querySelector(".uk-section-block__title"); if (h) h.textContent = "Envío Flash en CABA";
+      var t = ef.querySelector(".block-text__text");
+      if (t) {
+        t.innerHTML = "¿Estás en Capital? Elegí <b>“Envío por motomensajería”</b> al pagar y avisanos por WhatsApp. " +
+          "Si tu talle está en stock, lo recibís en el día; si hay que fabricarlo, demora de 2 a 10 días.";
+        t.classList.add("cdt-sub");
+      }
+      var b = ef.querySelector('a[href*="wa.me"]'); if (b) { b.textContent = "Avisar por WhatsApp"; b.className = "cdt-btn"; }
+    }
+  }
+
+  /* 4. tarjeta destacada */
+  function destacado() {
+    var c = q(".block-text--1157514") || q("#cdt-cnt");
+    if (!c) return;
+    var W = el("section"); W.id = "cq";
+    var w = el("div", "w", 0, W), i = el("img", 0, 0, w);
+    i.src = "https://d22fxaf9t8d39k.cloudfront.net/8a4a2ac601dd4e81834f0f10757d6da2b1134d057218d6b92809e4cac44868c2153508.jpg";
+    i.alt = "Bota Polo Chocolate"; i.loading = "lazy";
+    var t = el("div", "t", 0, w);
+    el("span", "g", "MÁS VENDIDO", t);
+    el("h2", 0, "Bota Polo Chocolate", t);
+    el("p", "p", "La Chelsea marrón que va con todo, de la oficina a la noche. Hecha en nuestra fábrica de Parque Avellaneda.", t);
+    var u = el("ul", 0, 0, t);
+    ["Suela de spanzor antideslizante y con amortiguación", "Exterior sintético, se limpia con un paño húmedo",
+     "Interior textil · taco de 2 cm aprox.", "Talles 39 al 46 · horma angosta, pedí un talle más"].forEach(function (x) { el("li", 0, x, u); });
+    el("div", "r", "$48.000", t);
+    el("div", "q", "$44.640 con transferencia (7% OFF)", t);
+    el("a", 0, "Ver la Bota Polo", t).href = "/borcegos/bota-polo-chocolate";
+    after(c, W);
+  }
+
+  /* 6. envios y cambios */
+  function enviosCambios() {
+    var es = q(".block-text--1140337"), ca = q(".block-text--1377472");
+    if (!es || !ca) return;
+    var tt = es.querySelector(".block-text__text"); if (!tt) return;
+    var h = es.querySelector(".uk-section-block__title"); if (h) h.textContent = "Envíos y cambios";
+    tt.style.display = "none";
+    var ec = el("div"); ec.id = "cdt-ec";
+    ec.innerHTML =
+      "<div>" + svg(ICON.truck) + "<h3>Envíos a sucursal</h3><p>Tenés <b>5 días</b> para retirar tu pedido una vez que llega a la sucursal. " +
+      "Pasado ese plazo, vuelve automáticamente a nuestro depósito.</p></div>" +
+      "<div>" + svg(ICON.swap) + "<h3>Cambios</h3><p>Te lo cambiamos por otro talle del mismo modelo dentro de los <b>15 días</b> de recibido. " +
+      "Escribinos y te pasamos las instrucciones: el paquete se envía a nuestro depósito (no retiramos en sucursales de correo).</p>" +
+      "<p>¿Elegiste mal el talle? Avisanos por WhatsApp apenas te llegue el código de seguimiento y lo resolvemos antes de que viaje.</p>" +
+      '<p class="tip">Tip: nuestras hormas son angostas, pedí un talle más.</p><a class="cdt-btn" href="' + WA + '">Escribinos</a></div>';
+    tt.parentNode.appendChild(ec);
+    ca.style.display = "none";
+    var pp = q("p.parrafo"); if (pp && /Env[ií]os \| Cambios/.test(pp.textContent)) pp.style.display = "none";
+  }
+
+  function go() {
+    if (location.pathname !== "/" || q("#cdt-cnt")) return;
+    var car = q("section.block-carrousel");
+    if (!car) return;
+    var s = el("style"); s.textContent = CSS; document.head.appendChild(s);
+    var run = [function () { barra(contador(car)); }, textos, destacado, enviosCambios];
+    run.forEach(function (f) { try { f(); } catch (e) {} });
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", go);
+  else go();
+})();
