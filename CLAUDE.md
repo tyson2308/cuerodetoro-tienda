@@ -1,6 +1,6 @@
 # cuerodetoro-tienda · notas para Claude
 
-Scripts propios de la tienda **cuerodetoro.com.ar** (Empretienda, calzado masculino). Hoy hay uno solo: la compra sugerida por color.
+Scripts propios de la tienda **cuerodetoro.com.ar** (Empretienda, calzado masculino). Hay dos: la compra sugerida por color (`compra-sugerida.*`) y los agregados del inicio (`home-extras.js`).
 
 ## Qué está en vivo
 - `compra-sugerida.js` (fuente comentada, se edita) y `compra-sugerida.min.js` (se genera con `npx terser@5 compra-sugerida.js -c -m -o compra-sugerida.min.js`; no editar a mano).
@@ -29,3 +29,10 @@ Scripts propios de la tienda **cuerodetoro.com.ar** (Empretienda, calzado mascul
 - Guardar Etiquetas HTML por código funciona con el setter nativo de `value` + evento `input` + click en "Guardar" (responde "guardados con éxito"). Verificar recargando.
 - Probar cambios sin publicar: inyectar el script en la tienda desde la consola del navegador, o cargar el `.min.js` del commit nuevo con un `<script>` creado a mano.
 - Manual para el dueño (PDF): explica todo esto en lenguaje simple.
+
+## home-extras.js (dic 2026)
+- Se carga con una segunda línea en el head: `<script src="https://cdn.jsdelivr.net/gh/tyson2308/cuerodetoro-tienda@COMMIT/home-extras.js" defer></script>` (sin minificar; es chico).
+- Solo corre en `/`. Arma: contador `#cdt-cnt` (después del carrusel), barra de confianza `#cdt-tb`, subtítulos cortos y Envío Flash resumido, tarjeta destacada `#cq` (Bota Polo Chocolate, después de `.block-text--1157514`), accesorios centrados (CSS sobre `[class*="690724"]`) y "Envíos y cambios" en dos tarjetas `#cdt-ec` (oculta `.block-text--1377472` y `p.parrafo`).
+- Los bloques se identifican por el número de bloque del builder (`--918436`, `--1157514`, `--405704`, `--690724`, `--1140337`, `--1377472`). Si el dueño borra o recrea un bloque en el builder, el número cambia y esa parte deja de aplicarse (no rompe nada).
+- Si cambia el precio de la Bota Polo, actualizarlo a mano en `destacado()`.
+- El campo **body** de Etiquetas HTML tiene la animación navideña (se apaga sola desde el 29/12/2026); límite aprox. 5000 caracteres por campo.
