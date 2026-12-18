@@ -169,7 +169,19 @@
     var pp = q("p.parrafo"); if (pp && /Env[ií]os \| Cambios/.test(pp.textContent)) pp.style.display = "none";
   }
 
+  /* En toda la tienda: las tarjetas de producto muestran solo la primera foto
+     (sin carrusel de fotos, flechas ni puntitos). Pedido del dueño, dic 2026. */
+  function sinCarrusel() {
+    if (q("#cdt-nocar")) return;
+    var s = el("style"); s.id = "cdt-nocar";
+    s.textContent = ".product-preview-carrousel__item{display:none!important}" +
+      ".product-preview-carrousel__item:first-child{display:block!important}" +
+      ".product-preview-carrousel__nav,.product-preview-carrousel__dotnav{display:none!important}";
+    document.head.appendChild(s);
+  }
+
   function go() {
+    sinCarrusel();
     if (location.pathname !== "/" || q("#cdt-cnt")) return;
     var car = q("section.block-carrousel");
     if (!car) return;

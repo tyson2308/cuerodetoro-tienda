@@ -32,7 +32,7 @@ Scripts propios de la tienda **cuerodetoro.com.ar** (Empretienda, calzado mascul
 
 ## home-extras.js (dic 2026)
 - Se carga con una segunda línea en el head: `<script src="https://cdn.jsdelivr.net/gh/tyson2308/cuerodetoro-tienda@COMMIT/home-extras.js" defer></script>` (sin minificar; es chico).
-- Solo corre en `/`. Arma: contador `#cdt-cnt` (después del carrusel), barra de confianza `#cdt-tb`, subtítulos cortos y Envío Flash resumido, tarjeta destacada `#cq` (Bota Polo Chocolate, después de `.block-text--1157514`), accesorios centrados (CSS sobre `[class*="690724"]`) y "Envíos y cambios" en dos tarjetas `#cdt-ec` (oculta `.block-text--1377472` y `p.parrafo`).
+- En toda la tienda oculta el carrusel de fotos de las tarjetas de producto (solo primera foto; `#cdt-nocar`). El resto solo corre en `/`. Arma: contador `#cdt-cnt` (después del carrusel), barra de confianza `#cdt-tb`, subtítulos cortos y Envío Flash resumido, tarjeta destacada `#cq` (Bota Polo Chocolate, después de `.block-text--1157514`), accesorios centrados (CSS sobre `[class*="690724"]`) y "Envíos y cambios" en dos tarjetas `#cdt-ec` (oculta `.block-text--1377472` y `p.parrafo`).
 - Los bloques se identifican por el número de bloque del builder (`--918436`, `--1157514`, `--405704`, `--690724`, `--1140337`, `--1377472`). Si el dueño borra o recrea un bloque en el builder, el número cambia y esa parte deja de aplicarse (no rompe nada).
 - Si cambia el precio de la Bota Polo, actualizarlo a mano en `destacado()`.
 - El campo **body** de Etiquetas HTML tiene la animación navideña (se apaga sola desde el 29/12/2026); límite aprox. 5000 caracteres por campo.
