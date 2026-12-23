@@ -213,8 +213,69 @@
     f.parentNode.insertBefore(s, f);
   }
 
+  /* 8. Música de fondo (en toda la tienda), dic 2026.
+     Botón flotante abajo a la izquierda. Arranca apagada (los navegadores no dejan
+     que suene sola); si el cliente la prende, sigue sonando al cambiar de página
+     desde el mismo segundo. Tema: "Deep House Sunset" (sunset-house-grooves),
+     Pixabay Content License, uso libre. */
+  var MUSICA = "https://cdn.jsdelivr.net/gh/tyson2308/cuerodetoro-tienda@8b5d4eb5439e17800b504d8fdd096ae15ba3cbdc/audio/musica-tienda.mp3";
+  function musica() {
+    if (q("#cdt-mu")) return;
+    var ss = {};
+    try { ss = window.sessionStorage; } catch (e) {}
+    function get(k) { try { return ss.getItem(k); } catch (e) { return null; } }
+    function set(k, v) { try { ss.setItem(k, v); } catch (e) {} }
+    var st = el("style");
+    st.textContent = "#cdt-mu{position:fixed;left:16px;bottom:16px;z-index:9990;display:flex;align-items:center;gap:8px;" +
+      "height:44px;padding:0 16px 0 12px;border:0;border-radius:22px;background:#3b2417;color:#fff;font-family:inherit;font-weight:600;font-size:13px;line-height:1;" +
+      "box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer;opacity:.92}" +
+      "#cdt-mu:hover{opacity:1}#cdt-mu .eq{display:flex;align-items:flex-end;gap:2px;height:16px;width:16px}" +
+      "#cdt-mu .eq i{display:block;width:3px;height:4px;background:#e0b07a;border-radius:1px}" +
+      "#cdt-mu.on .eq i{animation:cdtEq .9s ease-in-out infinite}" +
+      "#cdt-mu.on .eq i:nth-child(2){animation-delay:.2s}#cdt-mu.on .eq i:nth-child(3){animation-delay:.45s}#cdt-mu.on .eq i:nth-child(4){animation-delay:.1s}" +
+      "@keyframes cdtEq{0%,100%{height:4px}50%{height:16px}}" +
+      "@media(max-width:600px){#cdt-mu{height:40px;padding:0 12px 0 10px;font-size:12px}}";
+    document.head.appendChild(st);
+    var a = new Audio(MUSICA);
+    a.loop = true; a.volume = 0.35; a.preload = "none";
+    var b = el("button"); b.id = "cdt-mu"; b.type = "button";
+    b.setAttribute("aria-label", "Prender o apagar la música");
+    b.innerHTML = '<span class="eq"><i></i><i></i><i></i><i></i></span><span class="tx">Música</span>';
+    var tx = b.querySelector(".tx");
+    function pinta(on) {
+      b.classList.toggle("on", on);
+      tx.textContent = on ? "Pausar" : "Música";
+    }
+    function prender() {
+      var t = parseFloat(get("cdt-mu-t"));
+      if (t > 0) { try { a.currentTime = t; } catch (e) {} }
+      var p = a.play();
+      if (p && p.then) p.then(function () { pinta(true); set("cdt-mu", "1"); }, function () { pinta(false); });
+      else { pinta(true); set("cdt-mu", "1"); }
+    }
+    b.addEventListener("click", function () {
+      if (a.paused) prender();
+      else { a.pause(); pinta(false); set("cdt-mu", "0"); }
+    });
+    setInterval(function () { if (!a.paused) set("cdt-mu-t", String(a.currentTime)); }, 1000);
+    window.addEventListener("pagehide", function () { if (!a.paused) set("cdt-mu-t", String(a.currentTime)); });
+    document.body.appendChild(b);
+    // si la venía escuchando en otra página, intenta seguir; si el navegador no deja,
+    // arranca con el primer toque del cliente en cualquier parte
+    if (get("cdt-mu") === "1") {
+      a.preload = "auto"; prender();
+      var uno = function (ev) {
+        if (b.contains(ev.target)) return;
+        document.removeEventListener("pointerdown", uno, true);
+        if (a.paused && get("cdt-mu") === "1") prender();
+      };
+      document.addEventListener("pointerdown", uno, true);
+    }
+  }
+
   function go() {
     sinCarrusel();
+    try { musica(); } catch (e) {}
     if (location.pathname !== "/" || q("#cdt-cnt")) return;
     var car = q("section.block-carrousel");
     if (!car) return;
